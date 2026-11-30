@@ -2,9 +2,16 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://agamebeforetime.xyz/</loc></url>
   <url><loc>https://agamebeforetime.xyz/wiki/</loc></url>
+  <url><loc>https://agamebeforetime.xyz/wiki/achievements.html</loc></url>
   <url><loc>https://agamebeforetime.xyz/wiki/bomb-shield.html</loc></url>
   <url><loc>https://agamebeforetime.xyz/wiki/bouncy-ball.html</loc></url>
   <url><loc>https://agamebeforetime.xyz/wiki/charge-cannon.html</loc></url>
+  <url><loc>https://agamebeforetime.xyz/wiki/costume-classic.html</loc></url>
+  <url><loc>https://agamebeforetime.xyz/wiki/costume-devil-fish.html</loc></url>
+  <url><loc>https://agamebeforetime.xyz/wiki/costume-dragon.html</loc></url>
+  <url><loc>https://agamebeforetime.xyz/wiki/costume-firework.html</loc></url>
+  <url><loc>https://agamebeforetime.xyz/wiki/costume-og.html</loc></url>
+  <url><loc>https://agamebeforetime.xyz/wiki/costumes.html</loc></url>
   <url><loc>https://agamebeforetime.xyz/wiki/crazy-carnival.html</loc></url>
   <url><loc>https://agamebeforetime.xyz/wiki/crystal-control.html</loc></url>
   <url><loc>https://agamebeforetime.xyz/wiki/crystal-creativity.html</loc></url>
@@ -30,7 +37,9 @@
   <url><loc>https://agamebeforetime.xyz/wiki/player.html</loc></url>
   <url><loc>https://agamebeforetime.xyz/wiki/shape-limbo.html</loc></url>
   <url><loc>https://agamebeforetime.xyz/wiki/showman.html</loc></url>
+  <url><loc>https://agamebeforetime.xyz/wiki/soundtrack.html</loc></url>
   <url><loc>https://agamebeforetime.xyz/wiki/speedrun-mode.html</loc></url>
+  <url><loc>https://agamebeforetime.xyz/wiki/story.html</loc></url>
   <url><loc>https://agamebeforetime.xyz/wiki/trap-circle.html</loc></url>
   <url><loc>https://agamebeforetime.xyz/wiki/weapons.html</loc></url>
 </urlset>
