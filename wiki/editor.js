@@ -30,6 +30,12 @@
   var editing = false;
   function hash(str) { var h = 5381; for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return String(h); }
   var BASE = hash(main.innerHTML);   // the published version of this page, before any draft is applied
+  var ORIG_HTML = main.innerHTML;
+  var ORIG_TITLE = document.title;
+  var ORIG_DESC = (document.querySelector('meta[name="description"]') || { getAttribute: function () { return ''; } }).getAttribute('content');
+  // Reset to default asks for a password. This is a speed bump, not security: the page's code is public,
+  // so the password is only stored as a hash, and the reset can only ever touch your own browser's draft.
+  var RESET_HASH = 'c86d70f82a26a51042f620657db445151c0e8a15844a8849f61bf7d773bfb62b';
 
   var css = document.createElement('style');
   css.id = 'wiki-editor-style';
@@ -109,10 +115,11 @@
     var gap = ui(document.createElement('span')); gap.className = 'wed-gap'; bar.appendChild(gap);
     bar.appendChild(btn('Page info', 'Edit the page title and description', pageInfo));
     bar.appendChild(btn('Download page', 'Save the edited page as an HTML file', download));
-    bar.appendChild(btn('Discard', 'Throw away the draft and reload', discard));
+    bar.appendChild(btn('Exit', 'Leave edit mode (your draft is kept)', exit));
+    bar.appendChild(btn('Reset to default', 'Throw away your edits and go back to the published page (asks for a password)', reset));
     var n = ui(document.createElement('div'));
     n.id = 'wed-note';
-    n.textContent = note + 'Editing is only on your device. Press Download page to save the file, then put it in the site\'s wiki folder to publish it. Ctrl+click follows a link.';
+    n.textContent = note + 'Editing is only on your device. Press Download page to save the file, then put it in the site\'s wiki folder to publish it. Reset to default (password) goes back to the published page. Ctrl+click follows a link.';
     bar.appendChild(n);
     document.body.insertBefore(bar, document.body.firstChild);
     main.addEventListener('input', onInput);
@@ -167,10 +174,29 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   }
-  function discard() {
-    if (!confirm('Throw away your draft of this page and reload it?')) return;
-    try { localStorage.removeItem(DRAFT); localStorage.removeItem(DRAFT + ':info'); } catch (e) {}
-    var u = location.pathname + location.search.replace(/[?&]edit=1/, '');
-    location.href = u;
+  function exit() {
+    saveDraft();
+    location.reload();   // back to the published page; the draft comes back next time you press Edit
+  }
+  function sha256(text) {
+    if (!(window.crypto && crypto.subtle && window.TextEncoder)) return Promise.reject(new Error('no crypto'));
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    });
+  }
+  function reset() {
+    var pw = prompt('Password to reset this page to the published version (this throws away your edits):');
+    if (pw === null) return;
+    sha256('agbt-wiki-reset:' + pw).then(function (h) {
+      if (h !== RESET_HASH) { alert('Wrong password. Nothing was changed.'); return; }
+      try { localStorage.removeItem(DRAFT); localStorage.removeItem(DRAFT + ':info'); } catch (e) {}
+      main.innerHTML = ORIG_HTML;
+      applyInfo(ORIG_TITLE, ORIG_DESC);
+      var n = document.getElementById('wed-note');
+      if (n) n.textContent = 'Reset: this page is back to the published version, and your draft was deleted.';
+      main.focus();
+    }, function () {
+      alert('Reset needs a secure (https) page, so it can check the password. Open the page from the website.');
+    });
   }
 })();
