@@ -29,8 +29,24 @@
   var DRAFT = 'agbt_wiki_draft:' + location.pathname;
   var editing = false;
   function hash(str) { var h = 5381; for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return String(h); }
-  var BASE = hash(main.innerHTML);   // the published version of this page, before any draft is applied
-  var ORIG_HTML = main.innerHTML;
+  // Shared text (snippets.js): a block that was filled in from the Shared text page is put back to its
+  // placeholder whenever the page is saved, so a page never gets a frozen copy of shared text.
+  function esc(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function unfill(root) {
+    root.querySelectorAll('[data-snippet]').forEach(function (el) {
+      var n = el.getAttribute('data-snippet'), tt = el.getAttribute('data-title') || n;
+      el.innerHTML = '<a href="shared.html#s-' + esc(n) + '">' + esc(tt) + ' (shared text)</a>';
+      el.removeAttribute('data-snippet-filled'); el.removeAttribute('contenteditable');
+    });
+  }
+  function snapshot() { var c = main.cloneNode(true); unfill(c); return c.innerHTML; }
+  function prepSnippets() {   // shared blocks can't be typed into here; they are edited once on the Shared text page
+    main.querySelectorAll('[data-snippet]').forEach(function (el) { el.setAttribute('contenteditable', 'false'); });
+    var api = window.agbtSnippets;
+    return api ? api.fill(main) : Promise.resolve();
+  }
+  var BASE = hash(snapshot());   // the published version of this page, before any draft is applied
+  var ORIG_HTML = snapshot();
   var ORIG_TITLE = document.title;
   var ORIG_DESC = (document.querySelector('meta[name="description"]') || { getAttribute: function () { return ''; } }).getAttribute('content');
   // Reset to default asks for a password. This is a speed bump, not security: the page's code is public,
@@ -49,7 +65,9 @@
     '#wed-bar .wed-gap{flex:1 1 20px}' +
     '#wed-note{flex-basis:100%;font:400 .8rem/1.4 "Chakra Petch",system-ui,sans-serif;color:#9a96ad}' +
     'main.wed-on{outline:2px dashed #ffe400;outline-offset:8px;min-height:60vh}' +
-    'main.wed-on a{cursor:text}';
+    'main.wed-on a{cursor:text}' +
+    'main.wed-on [data-snippet]{outline:1px dotted #9a96ad;outline-offset:2px;cursor:not-allowed}' +
+    'main.wed-on p[data-snippet]::before,main.wed-on div[data-snippet]::before{content:"Shared text: edit it on the Shared text page";display:block;font:600 .62rem/1 Tektur,monospace;letter-spacing:.14em;text-transform:uppercase;color:#9a96ad;margin-bottom:5px}';
   document.head.appendChild(css);
 
   function ui(el) { el.setAttribute('data-editor-ui', ''); return el; }
@@ -73,7 +91,7 @@
   document.body.appendChild(openBtn);
   var bar = null;
 
-  function saveDraft() { try { localStorage.setItem(DRAFT, JSON.stringify({ base: BASE, html: main.innerHTML })); } catch (e) {} }
+  function saveDraft() { try { localStorage.setItem(DRAFT, JSON.stringify({ base: BASE, html: snapshot() })); } catch (e) {} }
   var t = null;
   function onInput() { clearTimeout(t); t = setTimeout(saveDraft, 400); }
   function blockLinks(e) {
@@ -98,6 +116,7 @@
     main.setAttribute('contenteditable', 'true');
     main.setAttribute('spellcheck', 'true');
     main.classList.add('wed-on');
+    prepSnippets();
     openBtn.style.display = 'none';
     bar = ui(document.createElement('div'));
     bar.id = 'wed-bar';
@@ -113,13 +132,14 @@
     bar.appendChild(btn('Undo', 'Undo', function () { cmd('undo'); }));
     bar.appendChild(btn('Redo', 'Redo', function () { cmd('redo'); }));
     var gap = ui(document.createElement('span')); gap.className = 'wed-gap'; bar.appendChild(gap);
+    if (page !== 'shared.html') bar.appendChild(btn('Shared text', 'Open the Shared text page, where text used on several pages is edited once', openShared));
     bar.appendChild(btn('Page info', 'Edit the page title and description', pageInfo));
     bar.appendChild(btn('Download page', 'Save the edited page as an HTML file', download));
     bar.appendChild(btn('Exit', 'Leave edit mode (your draft is kept)', exit));
     bar.appendChild(btn('Reset to default', 'Throw away your edits and go back to the published page (asks for a password)', reset));
     var n = ui(document.createElement('div'));
     n.id = 'wed-note';
-    n.textContent = note + 'Editing is only on your device. Press Download page to save the file, then put it in the site\'s wiki folder to publish it. Reset to default (password) goes back to the published page. Ctrl+click follows a link.';
+    n.textContent = note + 'Editing is only on your device. Press Download page to save the file, then put it in the site\'s wiki folder to publish it. Reset to default (password) goes back to the published page. Dotted blocks are shared text, edited once on the Shared text page. Ctrl+click follows a link.';
     bar.appendChild(n);
     document.body.insertBefore(bar, document.body.firstChild);
     main.addEventListener('input', onInput);
@@ -154,6 +174,7 @@
     var root = document.documentElement.cloneNode(true);
     root.querySelectorAll('[data-editor-ui]').forEach(function (el) { el.remove(); });
     root.querySelectorAll('script[src$="editor.js"]').forEach(function (el) { el.remove(); });
+    unfill(root);
     var m = root.querySelector('main');
     if (m) {
       m.removeAttribute('contenteditable'); m.removeAttribute('spellcheck');
@@ -174,6 +195,10 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   }
+  function openShared() {
+    saveDraft();
+    location.href = new URL('shared.html', location.href).href;
+  }
   function exit() {
     saveDraft();
     location.reload();   // back to the published page; the draft comes back next time you press Edit
@@ -191,6 +216,7 @@
       if (h !== RESET_HASH) { alert('Wrong password. Nothing was changed.'); return; }
       try { localStorage.removeItem(DRAFT); localStorage.removeItem(DRAFT + ':info'); } catch (e) {}
       main.innerHTML = ORIG_HTML;
+      prepSnippets();
       applyInfo(ORIG_TITLE, ORIG_DESC);
       var n = document.getElementById('wed-note');
       if (n) n.textContent = 'Reset: this page is back to the published version, and your draft was deleted.';

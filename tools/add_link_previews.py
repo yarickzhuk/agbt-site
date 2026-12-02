@@ -38,7 +38,8 @@ process('index.html',BASE+'/')
 for f in sorted(glob.glob('wiki/*.html')):
     name=os.path.basename(f)
     url=BASE+'/wiki/' if name=='index.html' else BASE+'/wiki/'+name
-    process(f,url); urls.append(url)
+    process(f,url)
+    if 'name="robots" content="noindex"' not in open(f).read(): urls.append(url)   # utility pages stay out of the sitemap
 urls=[urls[0]]+sorted(urls[1:])
 open('robots.txt','w').write('User-agent: *\nAllow: /\n\nSitemap: '+BASE+'/sitemap.xml\n')
 x='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{u}</loc></url>\n' for u in urls)+'</urlset>\n'
