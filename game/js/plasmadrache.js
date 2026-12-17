@@ -457,7 +457,11 @@ export class Plasmadrache extends Hittable {
     }
     const part = this.hitPart || (p ? this.nearestPart(p.x, p.y) : 'limb');
     this.hitPart = null;
-    if (part === 'armor') { this.world.audio.play('ricochet', 0.5); return; }
+    if (part === 'armor') {
+      this.world.audio.play('ricochet', 0.5);
+      if ((this.armorHits = (this.armorHits || 0) + 1) >= 3 && this.world.tip) this.world.tip('armor');   // inputhint.js
+      return;
+    }
     this.hp -= dmg;
     if (this.hp <= 0) { this.hp = 0; this.defeat(); return; }
     this.world.audio.play('bossHurt', 0.7);

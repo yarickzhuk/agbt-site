@@ -495,6 +495,7 @@ function pages(mobile) {
     { title: 'OPTIONS', lines: [
       'VOLUME, SCREEN SIZE AND DISPLAY MODE.',
       'DEATH HITBOX  -  SHOWS WHAT HIT YOU WHEN YOU DIE.',
+      'TIPS  -  SHORT HINTS WHEN YOU MAY NEED ONE.',
       'WATCH CUTSCENES  -  THE INTRO, AND THE ENDING',
       '                   ONCE YOU BEAT THE GAME.',
       '',

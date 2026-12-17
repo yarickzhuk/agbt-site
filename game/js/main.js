@@ -30,13 +30,14 @@ import { difficultyById, resolveDifficultyId } from './difficulty.js';
 import { weaponById, availableWeaponOrder, sanitizeWeaponId } from './weapon.js';
 import { togglePause } from './pause.js';
 import { updateCheatEntry } from './cheat.js';
-import { saveGame, loadGame, consumePendingLoad, applySave } from './savegame.js';
+import { saveGame, loadGame, consumePendingLoad, applySave, hasSave } from './savegame.js';
 import { SPEEDRUN, consumeSpeedrunStart } from './speedrun.js';
 import { ENDLESS, consumeEndlessStart } from './levels/endless.js';
 import { getMasterVolume, getShowHitbox, getToxicMode, addLifetimeScore, backfillLifetimeScore } from './settings.js';
 import { loadRoasts, playRoast } from './roast.js';
 import { startDeathReveal, stepDeathReveal } from './deathreveal.js';
 import { spawnHealOrb } from './heal.js';
+import { initInputHints, markKeyboardLearned, showTip } from './inputhint.js';
 import { isMobileDevice, fitCanvasToViewport, createTouchControls,
          tryEnterFullscreen, isPortraitScreen } from './mobile.js';
 
@@ -233,6 +234,9 @@ async function main() {
   const hud = new HUD(world);
   world.hud = hud;   // cheat.js flashes brief messages through this
   if (world.isMobile) createTouchControls(world);
+  initInputHints(world);   // desktop: a mouse click or controller press says to use the keyboard
+  world.tip = id => showTip(world, id);   // situation tips (inputhint.js)
+  world.onWastedCharge = () => world.tip('charge');   // a charged shot spent on one-hit cyan (core.js)
   world.player.container.visible = false;   // nothing on the pre-game screens
   window.__world = world;
   window.__resetProgress = resetProgress;   // console helper while testing
@@ -485,6 +489,7 @@ async function main() {
       setLives(world.lives);
       recordBestScore(level.id, world.score);   // the hub's per-level best-score card
       hud.setCenter('');
+      if (!hasSave() && world.tip) world.tip('save');
       showGameOver(world);
       return;
     }
@@ -496,6 +501,7 @@ async function main() {
   // phase (see levels/*.js's `run(world, hud, opts)`).
   checkScoreAchievements(world);   // a carried-over or loaded total may already qualify
   world.inLevel = true;   // mobile.js: SAVE / LOAD / V show only while a level runs
+  if (!world.isMobile) markKeyboardLearned();   // inputhint.js: first-timers only
   await level.run(world, hud, savedLoad ? { startPhase: savedLoad.phase, startStage: savedLoad.stage || 0 } : undefined);
   if (endless) return;   // ENDLESS MODE only ends in a death (its result screen)
   if (speedrun && !world.player.dead && !world._over) {

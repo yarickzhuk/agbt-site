@@ -8,7 +8,7 @@
 //   4. the SWARM — dark-blue devil fish streak across and telegraphed atoms
 //      appear, spin and shrink; charged shots kill them (survive)
 //   5. K.A.N.G — a Punch-Out reflex-duel boss: wait for the tell, then strike
-//   6. THE ESCAPE — a mothership wall chases from the left; drop 4 static laser
+//   6. THE ESCAPE — a mothership wall chases from the left; drop 3 static laser
 //      gates to reach the yellow crystal on the right and extract it
 //   (more phases to come)
 //
@@ -91,15 +91,17 @@ class Director {
 
   // --- 6. THE ESCAPE: chase from the left, extract the yellow crystal ---
   // The mothership advances as a wall from the left (its right edge is death);
-  // drop the 4 static laser gates and reach the crystal on the right, then
+  // drop the 3 static laser gates and reach the crystal on the right, then
   // shoot it to extract. Pulling the crystal sends the mothership fleeing.
   async phase6() {
     const w = this.world, p = w.player;
     w.clearEntities();
-    // 4 immobile stage-1 laser walls; shoot each cyan block to drop its beam
-    const gates = [[-2.4, 'down'], [-0.4, 'up'], [1.6, 'middle'], [3.4, 'up']];
+    // 3 immobile stage-1 laser walls; shoot each cyan block to drop its beam
+    // The first gate (x -2.4) was removed: right in front of the spawn it was
+    // nearly impossible to dodge (reported: "SUPER ANNOYING").
+    const gates = [[-0.4, 'up'], [1.6, 'middle'], [3.4, 'up']];
     // Spawn just left of the leftmost wall, clear of its beam.
-    p.x = gates[0][0] - 0.8; p.y = 0; p.facing = { x: 1, y: 0 }; p.frozen = false; p.render();
+    p.x = -3.2; p.y = 0; p.facing = { x: 1, y: 0 }; p.frozen = false; p.render();
     this.hud.setPhaseText('');
     this.hud.setCenter('GET THE CRYSTAL');
     await w.wait(1.4);

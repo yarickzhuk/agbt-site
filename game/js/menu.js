@@ -52,7 +52,7 @@ import { showManual } from './manual.js';
 import { showStageSelect, handleEnterCode } from './stageselect.js';
 import { getMasterVolume, setMasterVolume, DISPLAY_SCALES, getDisplayScale, setDisplayScale,
          DISPLAY_MODES, getDisplayMode, setDisplayMode,
-         getToxicMode, setToxicMode, getShowHitbox, setShowHitbox, getScreenBorder, setScreenBorder,
+         getToxicMode, setToxicMode, getShowHitbox, setShowHitbox, getShowTips, setShowTips, getScreenBorder, setScreenBorder,
          ORIENTATIONS, getOrientation, setOrientation } from './settings.js';
 import { refitCanvas, applyDisplayMode } from './mobile.js';
 import { playIntro } from './intro.js';
@@ -141,6 +141,7 @@ const OPTIONS_ROWS = [
   { type: 'adjust', key: 'border' },
   { type: 'adjust', key: 'toxic' },
   { type: 'adjust', key: 'hitbox' },
+  { type: 'adjust', key: 'tips' },
   { type: 'action', key: 'cutscenes', label: 'WATCH CUTSCENES' },
   { type: 'action', key: 'scoreboard', label: 'SCOREBOARD' },
   { type: 'action', key: 'entercode', label: 'ENTER SAVECODE' },
@@ -362,11 +363,12 @@ function showOptions(world) {
     let modeIdx = Math.max(0, DISPLAY_MODES.indexOf(getDisplayMode()));
     let toxic = getToxicMode();
     let hitbox = getShowHitbox();
+    let tips = getShowTips();
     // ORIENTATION only means something on a phone (mobile.js's fit)
     const ROWS = OPTIONS_ROWS.filter(r => !r.mobileOnly || world.isMobile);
     let border = getScreenBorder();
 
-    const top = 225, gap = ROWS.length > 10 ? 36 : 39;   // 10 rows: 225..576 (11: ..585), hint at 645/651
+    const top = ROWS.length > 11 ? 215 : 225, gap = ROWS.length > 11 ? 33 : ROWS.length > 10 ? 36 : 39;   // 11 rows: 225..585, hint at 651; 12: 215..578, hint at 641
     const itemY = i => top + i * gap;
 
     // Selected rows: adjustable ones show ◄/► framing to signal they take
@@ -401,6 +403,10 @@ function showOptions(world) {
       }
       if (r.key === 'hitbox') {
         const s = 'DEATH HITBOX : ' + (hitbox ? 'ON' : 'OFF');
+        return sel ? '◄  ' + s + '  ►' : s;
+      }
+      if (r.key === 'tips') {
+        const s = 'TIPS : ' + (tips ? 'ON' : 'OFF');
         return sel ? '◄  ' + s + '  ►' : s;
       }
       return r.label;
@@ -480,6 +486,9 @@ function showOptions(world) {
       } else if (r.key === 'hitbox') {
         hitbox = !hitbox;
         setShowHitbox(hitbox);
+      } else if (r.key === 'tips') {
+        tips = !tips;
+        setShowTips(tips);
       } else {
         return;   // action rows ignore ←/→
       }

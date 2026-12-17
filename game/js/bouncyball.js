@@ -167,8 +167,8 @@ export class BouncyBall {
       if (this.vx * dx + this.vy * dy >= 0) continue;
       if (h.canBeDestroyedBy(this.charged) && this.canHit(h)) {
         this.lastHit.set(h, this.t);
-        playerHit(this.world, h, this.charged ? 3 : 1);
-      }
+        playerHit(this.world, h, this.charged ? 3 : 1, this.charged);
+      } else if (!this.charged && h.color === 'darkblue' && !h.isBoss && this.world.tip) this.world.tip('darkblue');
       this.bounce(dx / d, dy / d);
       return;   // one bounce per frame — never react to two overlaps at once
     }

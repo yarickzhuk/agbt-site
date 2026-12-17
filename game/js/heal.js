@@ -52,7 +52,10 @@ class HealOrb {
       this.destroy();
       return;
     }
-    if (this.age >= LIFETIME) { this.destroy(); return; }
+    if (this.age >= LIFETIME) {
+      if (p && !p.dead && p.hp < p.maxHP && this.world.tip) this.world.tip('orb');   // inputhint.js
+      this.destroy(); return;
+    }
     if (this.age > LIFETIME - BLINK) {
       this.container.alpha = 0.35 + 0.65 * ((LIFETIME - this.age) / BLINK);
     }

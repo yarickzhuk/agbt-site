@@ -108,9 +108,10 @@ export function showStageSelect(world) {
     if (getCostumeId() === 'delta') { const f = monoFilter(); if (f) view.container.filters = [f]; }
     world.stage.addChild(view.container);
 
-    const selectable = i => isUnlocked(items[i].level);
-    let idx = items.findIndex((_, i) => selectable(i));
-    if (idx < 0) idx = 0;
+    // No triangle is picked until the player presses a direction or taps one
+    // (per direct request): opening on SHAPE LIMBO's blinking outline made
+    // new players read the hub as a fixed path. -1 = nothing picked yet.
+    let idx = -1;
     view.setCursor(idx);
 
     // Guards against a held fire key carrying over from the previous
@@ -164,7 +165,7 @@ export function showStageSelect(world) {
         world.audio.stopLoop('stageMenu');
         close(); resolve(null); return;
       }
-      if (firePressed() || tapGo) {
+      if ((firePressed() || tapGo) && idx >= 0) {
         const it = items[idx];
         if (isUnlocked(it.level)) {
           // levelSelectStart plays here, on actually confirming a level --

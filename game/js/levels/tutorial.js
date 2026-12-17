@@ -390,7 +390,14 @@ const COURSES = {
 
 // Runs the weapon's tutorial. Resolves true when it's done (false if the
 // player died), with the field cleared and the player back at the start.
+// The lessons teach the colours themselves, so inputhint.js's situation
+// tips stay quiet while one runs (world.inTutorial).
 export async function runWeaponTutorial(world, hud, weaponId) {
+  world.inTutorial = true;
+  try { return await weaponTutorial(world, hud, weaponId); } finally { world.inTutorial = false; }
+}
+
+async function weaponTutorial(world, hud, weaponId) {
   const p = world.player, m = world.isMobile;
   hud.setPhaseText('TUTORIAL');
 

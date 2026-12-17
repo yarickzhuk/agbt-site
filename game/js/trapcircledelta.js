@@ -258,6 +258,7 @@ export class TrapCircleDelta {
       if (p.touchesPoly(wedge(this.angleDeg + seg.angle, rIn, rOut))) {
         this.lastHurt = 'pink';
         p.takeDamage(PINK_DAMAGE);
+        if (this.world.tip) this.world.tip('pink');   // inputhint.js
         return;
       }
     }

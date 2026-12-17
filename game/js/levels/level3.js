@@ -25,7 +25,7 @@
 // resets the boss's HP (not the player's) on contact.
 //
 // Phase 6 is THE ESCAPE, mirrored from CYBER ZOO's own (level1.js's
-// phase6): 4 static laser gates, then shoot a crystal 9 times while a
+// phase6): 3 static laser gates, then shoot a crystal 9 times while a
 // mothership wall closes in. Mirrored left-right -- crystal on the LEFT,
 // mothership (mothership.js's MothershipChase, `mirror: true`) chasing in
 // from the RIGHT instead -- and the crystal itself is orange, not yellow.
@@ -419,7 +419,7 @@ class Director {
   // --- 6. THE ESCAPE, mirrored -- chase from the right, extract the
   // crystal on the left ---
   // Same mechanic as CYBER ZOO's own THE ESCAPE (level1.js's phase6): drop
-  // 4 static laser gates, then shoot the crystal 9 times while the
+  // 3 static laser gates, then shoot the crystal 9 times while the
   // mothership wall closes in. Mirrored left-right here: the crystal sits
   // on the LEFT, and the mothership (MothershipChase's `mirror` option --
   // see mothership.js) advances as a wall from the RIGHT instead, its
@@ -428,12 +428,13 @@ class Director {
   async phase6() {
     const w = this.world, p = w.player;
     w.clearEntities();
-    // Same 4 gates as CYBER ZOO's, mirrored in x but kept in the same
+    // Same 3 gates as CYBER ZOO's, mirrored in x but kept in the same
     // "distance from spawn" order (nearest gate first).
-    const gates = [[2.4, 'down'], [0.4, 'up'], [-1.6, 'middle'], [-3.4, 'up']];
+    // The first gate (x 2.4) was removed, as in CYBER ZOO.
+    const gates = [[0.4, 'up'], [-1.6, 'middle'], [-3.4, 'up']];
     // Spawn just right of the rightmost (nearest) wall, clear of its beam,
     // facing left toward the crystal.
-    p.x = gates[0][0] + 0.8; p.y = 0; p.facing = { x: -1, y: 0 }; p.frozen = false; p.render();
+    p.x = 3.2; p.y = 0; p.facing = { x: -1, y: 0 }; p.frozen = false; p.render();
     this.hud.setPhaseText('');
     this.hud.setCenter('GET THE CRYSTAL');
     await w.wait(1.4);

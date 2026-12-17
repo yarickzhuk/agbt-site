@@ -104,6 +104,15 @@ export function setShowHitbox(on) {
   save(o);
 }
 
+// OPTIONS → TIPS: inputhint.js's situation tips ("cyan dies to any shot"
+// and the rest). On by default -- only an explicit OFF is stored.
+export function getShowTips() { return load().tips !== false; }
+export function setShowTips(on) {
+  const o = load();
+  o.tips = !!on;
+  save(o);
+}
+
 // OPTIONS → TOXIC MODE: voiced roasts on death (roast.js). Off by default.
 export function getToxicMode() { return !!load().toxic; }
 export function setToxicMode(on) {

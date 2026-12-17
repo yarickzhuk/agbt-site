@@ -3,7 +3,7 @@
 // bullet breaks on anything it can't destroy.
 import { buildSprite } from './retro.js';
 import { makeSkinSprite, setSkinFrame, bulletKey, hasSkinShot, shotTint } from './costumes.js';
-import { toScreen, HALF_W, HALF_H, dist, wallHit, playerHit, playerBossHit } from './core.js';
+import { toScreen, HALF_W, HALF_H, dist, wallHit, playerHit, playerBossHit, DARKBLUE, PURPLE } from './core.js';
 
 const SPEED = 14;      // world units / s
 const LIFETIME = 3;
@@ -141,7 +141,7 @@ export class Bullet {
       if (h.canBeDestroyedBy(this.charged)) {
         if (this.struck.has(h)) continue;   // don't re-hit the same target while piercing
         this.struck.add(h);
-        playerHit(this.world, h, dmg);
+        playerHit(this.world, h, dmg, this.charged && !this.isPellet);
         this.playHit();
         // `noPierce` (THE FINALE's Delta, "immunity to penetration"): even
         // a charged shot or pellet stops on it instead of flying on through.
@@ -153,7 +153,14 @@ export class Bullet {
       // an actual torpedo does -- pass `false` here so Hittable.stopsBullet's
       // PURPLE rule (normally `!charged`) reads it as an ordinary bullet and
       // stops it dead, same as ATOM/flame/pirania/etc. already stop a tap shot.
-      if (h.stopsBullet(this.isPellet ? false : this.charged)) { this.breakAndDie(); return; }
+      if (h.stopsBullet(this.isPellet ? false : this.charged)) {
+        // situation tips (inputhint.js): a plain shot on dark blue, or a
+        // few shots wasted on purple
+        const w = this.world;
+        if (w.tip && !this.charged && h.color === DARKBLUE && !h.isBoss) w.tip('darkblue');
+        else if (w.tip && h.color === PURPLE && !h.isBoss && (w._purpleBreaks = (w._purpleBreaks || 0) + 1) >= 6) w.tip('purple');
+        this.breakAndDie(); return;
+      }
     }
   }
 

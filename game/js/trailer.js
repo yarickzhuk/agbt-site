@@ -54,8 +54,14 @@ export function playTrailer(url = trailerUrl()) {
     v.src = url; v.playsInline = true; v.preload = 'auto';
     v.style.cssText = 'width:100%;height:100%;object-fit:contain;background:#000';
     const skip = document.createElement('button');
-    skip.textContent = 'X  SKIP TRAILER';
-    skip.style.cssText = 'position:absolute;right:12px;top:10px;background:none;border:0;color:#8a8a9a;font:14px Tektur,monospace;letter-spacing:3px;cursor:pointer;-webkit-text-stroke:0';
+    // bright and framed so a first-time player sees it: the game's yellow,
+    // pulsing for the first few seconds (reported: the grey one went unseen)
+    const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
+    skip.textContent = touch ? 'TAP TO SKIP TRAILER  ▶▶' : 'PRESS X TO SKIP TRAILER  ▶▶';
+    skip.style.cssText = 'position:absolute;right:12px;top:10px;background:rgba(0,0,0,.75);border:2px solid #FFE400;color:#FFE400;font:700 16px Tektur,monospace;letter-spacing:2px;padding:8px 12px;cursor:pointer;-webkit-text-stroke:0;animation:agbt-skip-pulse 1s ease-in-out 5';
+    const pulse = document.createElement('style');
+    pulse.textContent = '@keyframes agbt-skip-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.08)}}';
+    box.appendChild(pulse);
     const card = document.createElement('button');
     card.textContent = 'PLAY';
     card.style.cssText = 'position:absolute;inset:0;margin:auto;width:220px;height:84px;background:#000;border:2px solid #00e6ff;color:#00e6ff;font:700 34px Tektur,monospace;letter-spacing:6px;cursor:pointer;display:none';

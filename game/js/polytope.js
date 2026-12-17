@@ -172,7 +172,10 @@ function polyHitbox(h, withCrystal) {
 function touchDamage(world, hit, dmg = 1) {
   const p = world.player;
   if (!p || p.dead || p.invulnerable) return;
-  if (hit(p)) p.takeDamage(dmg);
+  if (hit(p)) {
+    p.takeDamage(dmg);
+    if (dmg >= PINK_DAMAGE && world.tip) world.tip('pink');   // inputhint.js
+  }
 }
 
 // --- a small copy of the polytope, fired by the 200-HP fields --------------

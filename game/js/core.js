@@ -71,10 +71,17 @@ function markShot(world) {
   const s = world._shot || (world._updating && world._updating.shot);
   if (s) s.hit = true;
 }
-export function playerHit(world, h, dmg) {
+// `chosenCharge`: the player held to charge on purpose (a torpedo,
+// supercharge or charged Bouncy Ball, not a shotgun pellet). Killing a
+// one-hit CYAN target with one wasted the charge, so world.onWastedCharge
+// (main.js -> inputhint.js's first-timer tip) hears about it. Bosses and
+// cyan targets with an HP pool are left out: there the charge does more.
+export function playerHit(world, h, dmg, chosenCharge = false) {
   markShot(world);
   const before = h.hp, wasDead = h.dead;
   h.die(dmg);
+  if (chosenCharge && h.color === CYAN && !h.isBoss && typeof before !== 'number'
+      && !wasDead && h.dead && world.onWastedCharge) world.onWastedCharge();
   const n = (typeof before === 'number' && typeof h.hp === 'number')
     ? Math.max(0, before - Math.max(0, h.hp))
     : (!wasDead && h.dead ? 1 : 0);

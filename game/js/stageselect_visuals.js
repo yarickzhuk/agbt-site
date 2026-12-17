@@ -148,6 +148,19 @@ export function createStageSelectView({ rows, screenW, screenH, weaponName, canS
     triShapes[id].icon = spr;
   });
 
+  // ---- "no stage order" note, until a first stage is cleared ---------------
+  // Streamer recordings showed every new player starting with SHAPE LIMBO,
+  // the stage the cursor opens on, as if the hub were a fixed path. Until
+  // any stage is cleared, a yellow line under the title says it isn't.
+  if (!Object.values(clearedMap).some(Boolean)) {
+    const order = new PIXI.Text('NO STAGE ORDER  -  START WITH ANY STAGE YOU LIKE', {
+      fontFamily: FONT, fontSize: mobile ? 12 : 14, fill: CLEARED_YELLOW(), letterSpacing: 2, align: 'center',
+    });
+    order.anchor.set(0.5);
+    order.position.set(screenW / 2, 68 + drop);
+    container.addChild(order);
+  }
+
   // ---- the per-level stat block below the emblem --------------------------
   const statsY = emblemY + 178;
   const statLines = [];
@@ -204,7 +217,7 @@ export function createStageSelectView({ rows, screenW, screenH, weaponName, canS
 
   function setCursor(idx) {
     const r = rows[idx];
-    title.text = r ? r.label.trim() : '';
+    title.text = r ? r.label.trim() : 'CHOOSE A STAGE';   // idx -1: nothing picked yet
     title.style.fill = r && r.accent ? GREEN : CYAN;
 
     const mapped = r && !r.dim && TRIANGLES[r.id] ? r.id : null;
