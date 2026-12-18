@@ -1,0 +1,27 @@
+diff --git a/index.html b/index.html
+index 28818e1..e43b828 100644
+--- a/index.html
++++ b/index.html
+@@ -138,6 +138,10 @@ a:focus-visible, video:focus-visible { outline: 2px solid var(--yellow); outline
+ .credits .role { color: var(--dim); font-size: .9rem; }
+ footer { border-top: 1px solid var(--line); padding-block: 28px 84px; color: var(--dim); font-size: .9rem; }
+ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; }
++.social { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; }
++.social a { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; min-height: 44px; border: 1.5px solid var(--c); color: var(--fg); text-decoration: none; font: 700 .95rem/1 var(--display); letter-spacing: .08em; text-transform: uppercase; }
++.social a:hover, .social a:focus-visible { background: var(--c); color: #000; outline: none; }
++.social svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+ 
+ /* soundtrack */
+ .tracks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(20px, 4vw, 48px); padding: 0; margin: 0; list-style: none; }
+@@ -391,6 +395,11 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content:
+     <span>A Game Before Time</span>
+     <span>Developed by Oxygen and Claude</span>
+     <a href="wiki/">Wiki</a>
++    <div class="social" aria-label="Follow and support">
++      <a href="https://x.com/Oxygenum9" target="_blank" rel="noopener" style="--c:var(--cyan)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 2.5h3.3l-7.2 8.2 8.5 11.3h-6.7l-5.2-6.8-6 6.8H1.6l7.7-8.8L1.2 2.5h6.8l4.7 6.2zm-1.2 17.5h1.8L7.1 4.4H5.2z"/></svg>Twitter</a>
++      <a href="https://discord.gg/3cPShzzq2" target="_blank" rel="noopener" style="--c:var(--purple)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.2.5a18 18 0 0 0-6.4 0L8.6 3a19.8 19.8 0 0 0-4.9 1.4C.6 9 -.2 13.5.2 18a20 20 0 0 0 6 3l1.3-2.1a13 13 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12 0l.5.4a13 13 0 0 1-2 1l1.3 2.1a20 20 0 0 0 6-3c.5-5.2-.8-9.700-3.500-13.600zM8.300 15.300c-1.200 0-2.100-1.100-2.100-2.400s.9-2.400 2.100-2.400 2.200 1.100 2.100 2.400c0 1.300-.9 2.400-2.100 2.400zm7.400 0c-1.200 0-2.100-1.100-2.100-2.400s.9-2.400 2.100-2.400 2.200 1.100 2.100 2.400c0 1.300-.9 2.400-2.100 2.400z"/></svg>Discord</a>
++      <a href="https://ko-fi.com/manage/index?method=externallogin" target="_blank" rel="noopener" style="--c:var(--pink)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h15v2h1.500a3 3 0 0 1 0 8H18a5 5 0 0 1-5 4H7a4 4 0 0 1-4-4zm15 4v4h1.500a1 1 0 0 0 0-4zM9 9.500c-1.300 0-2 1-2 2 0 1.700 2 3 2 3s2-1.300 2-3c0-1-.7-2-2-2z"/></svg>Ko-fi</a>
++    </div>
+   </div>
+ </footer>
+ 
