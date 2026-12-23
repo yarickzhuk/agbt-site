@@ -25,3 +25,6 @@ footer { border-top:1px solid var(--line); margin-top:56px; padding-block:24px; 
 @media (max-width:720px) { .top { grid-template-columns:minmax(0,1fr); } }
 ul, ol { margin:0 0 14px; padding-left:1.3em; max-width:65ch; }
 li { margin-bottom:6px; }
+.hof { width:100%; max-width:720px; border-collapse:collapse; margin:0 0 14px; }
+.hof th, .hof td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+.hof th { font:600 .74rem/1.4 var(--display); letter-spacing:.16em; text-transform:uppercase; color:var(--dim); }
