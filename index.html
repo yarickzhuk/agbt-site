@@ -5,6 +5,9 @@
 <meta charset="utf-8">
 <title>A Game Before Time</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#000000">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Delta shattered the Crystal in one big bang. Take it back, one boss at a time.">
 <link rel="canonical" href="https://agamebeforetime.xyz/">
@@ -210,6 +213,8 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
         <span class="kb-only" id="kb-only"><b>Keyboard only</b> · no mouse or controller</span>
         <span><kbd>ARROWS</kbd> / <kbd>WASD</kbd> move &nbsp; <kbd>Z</kbd> / <kbd>SPACE</kbd> fire, hold to charge &nbsp; <kbd>C</kbd> lock aim &nbsp; <kbd>V</kbd> weapon &nbsp; <kbd>X</kbd> pause</span>
         <button type="button" id="fs-btn" hidden>Full screen</button>
+        <button type="button" id="offline-btn" hidden>Play offline</button>
+        <span class="kb-only" id="offline-msg" hidden></span>
       </div>
       <div class="stats" aria-live="polite">
         <span id="stat-views" hidden><b>–</b> views</span>
@@ -591,5 +596,6 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
   });
 })();
 </script>
+<script src="/offline.js" defer></script>
 </body>
 </html>
