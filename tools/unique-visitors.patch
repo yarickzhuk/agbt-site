@@ -1,0 +1,26 @@
+diff --git a/index.html b/index.html
+index d110d6c..0233654 100644
+--- a/index.html
++++ b/index.html
+@@ -217,7 +217,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content:
+         <span class="kb-only" id="offline-msg" hidden></span>
+       </div>
+       <div class="stats" aria-live="polite">
+-        <span id="stat-views" hidden><b>–</b> views</span>
++        <span id="stat-views" hidden><b>–</b> visitors</span>
+         <span id="stat-likes" hidden><a href="#comments"><b>–</b> likes</a></span>
+         <span id="stat-comments" hidden><a href="#comments"><b>–</b> comments</a></span>
+       </div>
+@@ -482,9 +482,10 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content:
+   s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.dataset.goatcounter = base + '/count';
+   document.head.append(s);
+   fetch(base + '/counter/TOTAL.json').then(r => r.ok ? r.json() : null).then(j => {
+-    if (!j || j.count == null) return;
++    // count_unique = separate visitors (GoatCounter's "Visitors"); count = every page view, so not used
++    if (!j || j.count_unique == null) return;
+     const el = document.getElementById('stat-views');
+-    el.querySelector('b').textContent = j.count;   // already formatted, e.g. "1,234"
++    el.querySelector('b').textContent = j.count_unique;   // already formatted, e.g. "1,234"
+     el.hidden = false;
+   }).catch(() => {});
+ })();

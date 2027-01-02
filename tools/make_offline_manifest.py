@@ -19,11 +19,12 @@ h = hashlib.sha1()
 for d, _, names in sorted(os.walk(os.path.join(root, 'game'))):
     for n in sorted(names):
         p = os.path.join(d, n)
+        if '/assets/docs' in p.replace(os.sep, '/'): continue   # the PDF manual: saved only if opened while online
         rel = os.path.relpath(p, root).replace(os.sep, '/')
         data = open(p, 'rb').read()
         fh = hashlib.sha1(data).hexdigest()[:10]
         h.update((rel + fh).encode())
-        core = not (rel.startswith('game/assets/sounds/') or rel.startswith('game/assets/docs/'))
+        core = not rel.startswith('game/assets/sounds/')
         files.append({'p': rel, 's': len(data), 'h': fh, 'core': core})
 build = h.hexdigest()[:10]
 out = {'build': build, 'files': files}
